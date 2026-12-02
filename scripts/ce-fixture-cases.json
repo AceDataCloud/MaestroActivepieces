@@ -1,0 +1,254 @@
+{
+  "logoSha256": "945bdb75f7c0f0aa9ef5f5d7b98378f7fbf8d01ea59b68221f8d7b486c332830",
+  "cases": [
+    {
+      "name": "submit_once",
+      "action": "submit_narrated_video",
+      "input": {
+        "prompt": "Explain how a paper map works.",
+        "duration": 20,
+        "aspect": "16:9",
+        "language": "en",
+        "confirmed": true
+      },
+      "route": "/maestro/videos",
+      "request": {
+        "action": "generate",
+        "scenario": "narrated",
+        "prompt": "Explain how a paper map works.",
+        "duration": 20,
+        "aspect": "16:9",
+        "langs": [
+          "en"
+        ]
+      },
+      "response": {
+        "status": 201,
+        "body": {
+          "success": true,
+          "task_id": "maestro-fixture-original",
+          "trace_id": "fixture-submit-trace"
+        }
+      },
+      "expected": {
+        "taskId": "maestro-fixture-original",
+        "traceId": "fixture-submit-trace"
+      },
+      "error": null
+    },
+    {
+      "name": "pending_original",
+      "action": "get_maestro_task",
+      "input": {
+        "taskId": "maestro-fixture-original"
+      },
+      "route": "/maestro/tasks",
+      "request": {
+        "action": "retrieve",
+        "id": "maestro-fixture-original"
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "id": "maestro-fixture-original",
+          "status": "producing",
+          "trace_id": "fixture-lookup-trace",
+          "progress": {
+            "percent": 40
+          },
+          "response": {
+            "success": true,
+            "data": {
+              "variants": [
+                {
+                  "kind": "video",
+                  "output_url": "https://example.com/narration.mp4"
+                }
+              ]
+            }
+          }
+        }
+      },
+      "expected": {
+        "taskId": "maestro-fixture-original",
+        "status": "producing",
+        "progressPercent": 40,
+        "videoUrl": null,
+        "traceId": "fixture-lookup-trace"
+      },
+      "error": null
+    },
+    {
+      "name": "succeeded_original",
+      "action": "get_maestro_task",
+      "input": {
+        "taskId": "maestro-fixture-original"
+      },
+      "route": "/maestro/tasks",
+      "request": {
+        "action": "retrieve",
+        "id": "maestro-fixture-original"
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "id": "maestro-fixture-original",
+          "status": "succeeded",
+          "trace_id": "fixture-lookup-trace",
+          "progress": {
+            "percent": 100
+          },
+          "response": "{\"success\": true, \"data\": {\"variants\": [{\"kind\": \"video\", \"output_url\": \"https://example.com/narration.mp4\"}]}}"
+        }
+      },
+      "expected": {
+        "taskId": "maestro-fixture-original",
+        "status": "succeeded",
+        "progressPercent": 100,
+        "videoUrl": "https://example.com/narration.mp4",
+        "traceId": "fixture-lookup-trace"
+      },
+      "error": null
+    },
+    {
+      "name": "failed_task",
+      "action": "get_maestro_task",
+      "input": {
+        "taskId": "maestro-fixture-failed"
+      },
+      "route": "/maestro/tasks",
+      "request": {
+        "action": "retrieve",
+        "id": "maestro-fixture-failed"
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "id": "maestro-fixture-failed",
+          "status": "failed",
+          "trace_id": "fixture-lookup-trace",
+          "progress": {
+            "percent": 25
+          },
+          "response": {
+            "success": true,
+            "data": {
+              "variants": [
+                {
+                  "kind": "video",
+                  "output_url": "https://example.com/narration.mp4"
+                }
+              ]
+            }
+          }
+        }
+      },
+      "expected": {
+        "taskId": "maestro-fixture-failed",
+        "status": "failed",
+        "progressPercent": 25,
+        "videoUrl": null,
+        "traceId": "fixture-lookup-trace"
+      },
+      "error": null
+    },
+    {
+      "name": "mismatched_task",
+      "action": "get_maestro_task",
+      "input": {
+        "taskId": "maestro-fixture-exact"
+      },
+      "route": "/maestro/tasks",
+      "request": {
+        "action": "retrieve",
+        "id": "maestro-fixture-exact"
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "id": "wrong-fixture-task",
+          "status": "succeeded",
+          "trace_id": "fixture-lookup-trace",
+          "progress": {
+            "percent": 100
+          },
+          "response": {
+            "success": true,
+            "data": {
+              "variants": [
+                {
+                  "kind": "video",
+                  "output_url": "https://example.com/narration.mp4"
+                }
+              ]
+            }
+          }
+        }
+      },
+      "expected": null,
+      "error": "requested original task ID"
+    },
+    {
+      "name": "rate_limited_once",
+      "action": "submit_narrated_video",
+      "input": {
+        "prompt": "Rate limit fixture.",
+        "duration": 20,
+        "aspect": "16:9",
+        "language": "en",
+        "confirmed": true
+      },
+      "route": "/maestro/videos",
+      "request": {
+        "action": "generate",
+        "scenario": "narrated",
+        "prompt": "Rate limit fixture.",
+        "duration": 20,
+        "aspect": "16:9",
+        "langs": [
+          "en"
+        ]
+      },
+      "response": {
+        "status": 429,
+        "body": {
+          "error": "fixture rate limit"
+        }
+      },
+      "expected": null,
+      "error": "HTTP 429"
+    },
+    {
+      "name": "invalid_duration",
+      "action": "submit_narrated_video",
+      "input": {
+        "prompt": "Explain how a paper map works.",
+        "duration": 301,
+        "aspect": "16:9",
+        "language": "en",
+        "confirmed": true
+      },
+      "route": "/maestro/videos",
+      "request": null,
+      "response": null,
+      "expected": null,
+      "error": "whole duration from 5 to 300"
+    },
+    {
+      "name": "requires_confirmation",
+      "action": "submit_narrated_video",
+      "input": {
+        "prompt": "Explain how a paper map works.",
+        "duration": 20,
+        "aspect": "16:9",
+        "language": "en",
+        "confirmed": false
+      },
+      "route": "/maestro/videos",
+      "request": null,
+      "response": null,
+      "expected": null,
+      "error": "Confirm the billable generation"
+    }
+  ]
+}
